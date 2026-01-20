@@ -12,8 +12,6 @@ namespace WebApp2.Repository
         {
             //string currentDirectory = Directory.GetCurrentDirectory();
             _mgisForestryListContext = new MgisForestryListContext();
-            //var config = new MapperConfiguration(cfg => cfg.CreateMap<TestQuestion, TestQuestionDataModel>().ReverseMap()
-            //.ForMember("FullImageQuestion", opt => opt.MapFrom(c => currentDirectory + "\\" + c.ImageQuestion)));
             //_mapper = new Mapper(config);
         }
         public List<Forestry> GetAllForestryList()

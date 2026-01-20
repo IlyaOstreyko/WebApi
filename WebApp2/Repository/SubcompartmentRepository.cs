@@ -65,13 +65,9 @@ namespace WebApp2.Repository
                 return subcompartmentsForJSON;
             }
 
-            for (int i = 0; i < subcompartments.Count; i++)
+            foreach (Subcompartment subcompartment in subcompartments)
             {
-                SubcompartmentForJSON subcompartmentForJSON = new SubcompartmentForJSON(subcompartments[i]);
-
-                Geometry subcompartmentGeom = subcompartments[i].Geom;
-                List<СoordinatesForGeom> coordinates = Converter.ConvertGeomToСoordinates(subcompartmentGeom);
-                subcompartmentForJSON.Geom = coordinates;
+                SubcompartmentForJSON subcompartmentForJSON = new SubcompartmentForJSON(subcompartment);
                 subcompartmentsForJSON.Add(subcompartmentForJSON);
             }
             return subcompartmentsForJSON;

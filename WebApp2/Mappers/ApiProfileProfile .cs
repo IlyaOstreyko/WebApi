@@ -15,7 +15,11 @@ namespace WebApp2.Mappers
             CreateMap<EconomicImpactAccessibility, EconomicImpactAccessibilityForJSON>().ReverseMap();
             CreateMap<ForestCulture, ForestCultureForJSON>().ReverseMap();
             CreateMap<Garden, GardenForJSON>().ReverseMap();
-            CreateMap<GrassPlant, GrassPlantForJSON>().ReverseMap();
+            //CreateMap<GrassPlant, GrassPlantForJSON>().ReverseMap();
+
+            CreateMap<GrassPlant, GrassPlantForJSON>().ForMember(d => d.GrassPlantsTypes,o => o.MapFrom(s => s.GrassPlantsTypes.FirstOrDefault()))
+                .ReverseMap().ForMember(d => d.GrassPlantsTypes,o => o.Ignore());
+
             CreateMap<Hydromelioration, HydromeliorationForJSON>().ReverseMap();
             CreateMap<LinearExtentLand, LinearExtentLandForJSON>().ReverseMap();
             CreateMap<NonWoodRawMaterial, NonWoodRawMaterialForJSON>().ReverseMap();

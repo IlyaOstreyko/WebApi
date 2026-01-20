@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text.Unicode;
 using AutoMapper;
 using Humanizer;
 using Microsoft.AspNetCore.Http.Json;
@@ -59,59 +62,112 @@ namespace WebApp2.Controllers
             string nameDbForestry = forestry.DbName;
             if (nameDbForestry != null)
             {
+                ILeshozRepository dbLeshozWithNameDB = new LeshozRepository(nameDbForestry);
                 ISubcompartmentCharacteristicsRepository<SubcompartmentCharacteristics> dbSubcompartmentCharacteristicsWithNameDB = new SubcompartmentCharacteristicsRepository(nameDbForestry);
                 ISubcompartmentRepository<Subcompartment> dbSubcompartmentWithNameDB = new SubcompartmentRepository(nameDbForestry);
                 ICompartmentRepository<Compartment> dbCompartmentWithNameDB = new CompartmentRepository(nameDbForestry);
+                
+               
+                LeshozForJSON modelForFinalJSON = dbLeshozWithNameDB.GetLeshozData();
+
+                ///раскомитить начало
 
                 List<SubcompartmentCharacteristicsForJSON> subcompartmentCharForJSON = dbSubcompartmentCharacteristicsWithNameDB.GetAllSubcompartmentCharacteristicsForJSON();
                 List<SubcompartmentForJSON> subcompartmentsForJSON = dbSubcompartmentWithNameDB.GetAllSubcompartmentsForJSON();
+
+                ///раскомитить конец
+
+                // переменная для проверки есть ли в каком либо выделе более одного SubcompartmentCharacteristics
+                //int numberOfRepetitions = 0;
+
+
+                ///раскомитить начало
+
                 foreach (SubcompartmentForJSON subcompartment in subcompartmentsForJSON)
                 {
-                    var subcompartmentChar = subcompartmentCharForJSON.Where(u => u.Compartment == subcompartment.NumKv && u.Subcompartment == subcompartment.NumVd).ToList();
+                    //var subcompartmentCharTest = subcompartmentCharForJSON.Where(u => u.Compartment == subcompartment.NumKv && u.Subcompartment == subcompartment.NumVd);
+                    //if (subcompartmentCharTest != null && subcompartmentCharTest.Count() > 1)
+                    //{
+                    //numberOfRepetitions++;
+                    //}
+                    var subcompartmentChar = subcompartmentCharForJSON.FirstOrDefault(u => u.Id == subcompartment.Forestcode);
                     subcompartment.SubcompartmentCharacteristicsForJSON = subcompartmentChar;
                 }
 
                 List<CompartmentForJSON> compartmentsForJSON = dbCompartmentWithNameDB.GetAllCompartmentsForJSON();
-                
+
                 foreach (CompartmentForJSON compartments in compartmentsForJSON)
                 {
                     var subcompartment = subcompartmentsForJSON.Where(u => u.NumKv == compartments.NumKv && u.NumLch == compartments.NumLch).ToList();
                     compartments.SubcompartmentsForJSON = subcompartment;
                 }
 
-                long numGeomCompart = 0;
-                long numGeomSubompart = 0;
+                ///раскомитить конец
 
-                foreach (CompartmentForJSON compartments in compartmentsForJSON)
+
+                //код для подсчета
+                //long numGeomCompart = 0;
+                //long numGeomSubompart = 0;
+
+                //foreach (CompartmentForJSON compartments in compartmentsForJSON)
+                //{
+                //    numGeomCompart += compartments.Geom.Count();
+                //    foreach (SubcompartmentForJSON subcompartments in compartments.SubcompartmentsForJSON)
+                //    {
+                //        numGeomSubompart += subcompartments.Geom.Count();
+
+                //    }
+                //}
+
+                ///старый вариант начало 
+
+                ////modelForFinalJSON.SubcompartmentsForJSON = subcompartmentsForJSON;
+                //modelForFinalJSON.VersionBD = forestry.Version;
+                ////modelForFinalJSON.DateUpdate = forestry.
+                //modelForFinalJSON.CompartmentsForJSON = compartmentsForJSON;
+
+                //var options = new JsonSerializerOptions
+                //{
+                //    WriteIndented = true,  // Включаем красивое форматирование
+                //                           //DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull  // Игнорируем null значения
+                //};
+                //var jsonOptions = new Microsoft.AspNetCore.Http.Json.JsonOptions();
+
+                //var finalJSON = JsonSerializer.Serialize(modelForFinalJSON, options);
+                ////var jObject = JObject.Parse(finalJSON);
+                ////jObject["$type"] = "compartments"; // Переименовываем тип
+                ////return Content(jObject.ToString(), "application/json");
+                //byte[] bytes = Encoding.UTF8.GetBytes(finalJSON);
+                //var memoryStream = new MemoryStream(bytes);
+                //memoryStream.Position = 0;
+                //return File(memoryStream, "application/json", "TestJSONFile.json");
+
+                ///старый вариант конец
+                var jsonOptions = new JsonSerializerOptions
                 {
-                    numGeomCompart += compartments.Geom.Count();
-                    foreach (SubcompartmentForJSON subcompartments in compartments.SubcompartmentsForJSON)
-                    {
-                        numGeomSubompart += subcompartments.Geom.Count();
-
-                    }
-                }
-                ModelForFinalJSON modelForFinalJSON = new ModelForFinalJSON();
-                //modelForFinalJSON.SubcompartmentsForJSON = subcompartmentsForJSON;
-                modelForFinalJSON.VersionBD = forestry.Version;
-                //modelForFinalJSON.DateUpdate = forestry.
-                modelForFinalJSON.CompartmentsForJSON = compartmentsForJSON;
-
-                var options = new JsonSerializerOptions
-                {
-                    WriteIndented = true,  // Включаем красивое форматирование
-                                           //DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull  // Игнорируем null значения
+                    WriteIndented = true, // МАКСИМАЛЬНО СЖАТЫЙ JSON
+                    Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
                 };
-                var jsonOptions = new Microsoft.AspNetCore.Http.Json.JsonOptions();
 
-                var finalJSON = JsonSerializer.Serialize(modelForFinalJSON, options);
-                //var jObject = JObject.Parse(finalJSON);
-                //jObject["$type"] = "compartments"; // Переименовываем тип
-                //return Content(jObject.ToString(), "application/json");
-                byte[] bytes = Encoding.UTF8.GetBytes(finalJSON);
-                var memoryStream = new MemoryStream(bytes);
-                memoryStream.Position = 0;
-                return File(memoryStream, "application/json", "TestJSONFile.json");
+                // Сериализация
+                var json = JsonSerializer.Serialize(modelForFinalJSON, jsonOptions);
+                byte[] jsonBytes = Encoding.UTF8.GetBytes(json);
+
+                // Сжатие GZIP
+                var compressedStream = new MemoryStream();
+                using (var gzip = new GZipStream(compressedStream, CompressionLevel.SmallestSize, leaveOpen: true))
+                {
+                    gzip.Write(jsonBytes, 0, jsonBytes.Length);
+                }
+
+                compressedStream.Position = 0;
+
+                // Отдаём файл
+                return File(
+                    compressedStream,
+                    "application/gzip",
+                    "TestJSONFile.json.gz"
+                );
             }
 
 
@@ -132,7 +188,7 @@ namespace WebApp2.Controllers
             {
                 compartments.SubcompartmentsForJSON = subcompartmentsForJSON.Where(u => u.NumKv == compartments.NumKv && u.NumLch == compartments.NumLch).ToList();
             }
-            ModelForFinalJSON modelForFinalJSON = new ModelForFinalJSON();
+            LeshozForJSON modelForFinalJSON = new LeshozForJSON();
             //modelForFinalJSON.SubcompartmentsForJSON = subcompartmentsForJSON;
             modelForFinalJSON.CompartmentsForJSON = compartmentsForJSON;
 

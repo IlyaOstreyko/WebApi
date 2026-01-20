@@ -44,17 +44,21 @@ namespace WebApp2.Repository
                 return compartmentsForJSON;
             }
 
-            for (int i = 0; i < compartments.Count; i++)
+            List<ForestCulturesArea> forestCulturesAreas = _applicationContext.ForestCulturesAreas.ToList();
+            List<ForestCulturesAreaForJSON> forestCulturesAreasForJSON = new List<ForestCulturesAreaForJSON>();
+            if (forestCulturesAreas != null)
             {
-                CompartmentForJSON compartmentForJSON = new CompartmentForJSON(compartments[i]);
-                var compartmentGeom = compartments[i].Geom;
-                if (compartmentGeom != null)
+                foreach (ForestCulturesArea forestCulturesArea in forestCulturesAreas)
                 {
-                    List<СoordinatesForGeom> coordinates = Converter.ConvertGeomToСoordinates(compartmentGeom);
-                    compartmentForJSON.Geom = coordinates;
-                    compartmentsForJSON.Add(compartmentForJSON);
+                    ForestCulturesAreaForJSON forestCulturesAreaForJSON = new ForestCulturesAreaForJSON(forestCulturesArea);
+                    forestCulturesAreasForJSON.Add(forestCulturesAreaForJSON);
                 }
-                
+            }
+            foreach (Compartment compartment in compartments)
+            {
+                CompartmentForJSON compartmentForJSON = new CompartmentForJSON(compartment);
+                compartmentForJSON.ForestCulturesAreasForJSON = forestCulturesAreasForJSON.Where(u => u.NumKv == compartmentForJSON.NumKv.ToString() && u.NumLch == compartmentForJSON.NumLch).ToList();
+                compartmentsForJSON.Add(compartmentForJSON);
             }
             return compartmentsForJSON;
         }

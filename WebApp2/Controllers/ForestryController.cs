@@ -1,5 +1,7 @@
 ﻿using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Mvc;
 using WebApp2.Interfaces;
 using WebApp2.Models;
@@ -26,6 +28,7 @@ namespace WebApp2.Controllers
             var options = new JsonSerializerOptions
             {
                 WriteIndented = true,  // Включаем красивое форматирование
+                Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
                 //DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull  // Игнорируем null значения
             };
             var jsonOptions = new Microsoft.AspNetCore.Http.Json.JsonOptions();

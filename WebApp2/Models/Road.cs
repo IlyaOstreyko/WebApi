@@ -13,6 +13,6 @@ public partial class Road
     public string? Classcode { get; set; }
 
     public int? Priority { get; set; }
-
-    public MultiLineString? Geom { get; set; }
+    public Geometry? Geom { get; set; }
+    //public MultiLineString? Geom { get; set; }
 }

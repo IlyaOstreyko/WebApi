@@ -32,6 +32,8 @@ namespace WebApp2.ModelsForJSON
         public string? Notice { get; set; }
         [JsonPropertyName("geom_list")]
         public List<СoordinatesForGeom>? Geom { get; set; }
+        [JsonPropertyName("forest_cultures_area_list")]
+        public List<ForestCulturesAreaForJSON>? ForestCulturesAreasForJSON { get; set; }
         [JsonPropertyName("subcompartments_list")]
         public List<SubcompartmentForJSON>? SubcompartmentsForJSON { get; set; }
         public CompartmentForJSON(Compartment compartment)
@@ -45,7 +47,12 @@ namespace WebApp2.ModelsForJSON
             Area = compartment.Area;
             Delta = compartment.Delta;
             Areadoc = compartment.Areadoc;
-            Notice = compartment.Notice;                
+            Notice = compartment.Notice;
+            if (compartment.Geom != null)
+            {
+                List<СoordinatesForGeom> coordinates = Converter.ConvertGeomToСoordinates(compartment.Geom);
+                Geom = coordinates;
+            }
         }
     }
 
